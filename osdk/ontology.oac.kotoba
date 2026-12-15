@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-civ
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.civmarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-civ")
+  (:iri-base "https://itonami.cloud/ns/civ-market-entry-compliance#")
+
+  (class :civ-market-entry-compliance/MarketEntryActor
+    (:extends [:kotoba/Resource])
+    (:implements [:civ-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :civ-market-entry-compliance/entityId)
+    (:required [:civ-market-entry-compliance/entityId :civ-market-entry-compliance/iso3166Code :civ-market-entry-compliance/blueprintId :civ-market-entry-compliance/license :civ-market-entry-compliance/status :civ-market-entry-compliance/endpointUrl :civ-market-entry-compliance/healthPath])
+    (:invariant "Every MarketEntryActor must have a valid iso3166Code and a reachable endpointUrl; the blueprintId must match the repository name.")
+    (:meaning "governed-actor"))
+
+  (class :civ-market-entry-compliance/ProcurementPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:civ-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :civ-market-entry-compliance/entityId)
+    (:required [:civ-market-entry-compliance/entityId :civ-market-entry-compliance/phaseCode :civ-market-entry-compliance/phaseLabel :civ-market-entry-compliance/sequenceOrder :civ-market-entry-compliance/isMandatory :civ-market-entry-compliance/regulatoryBasis])
+    (:invariant "ProcurementPhase sequenceOrder values must be unique and contiguous within a single actor's procurement lifecycle; no phase may be skipped.")
+    (:meaning "lifecycle-phase"))
+
+  (class :civ-market-entry-compliance/BusinessRegistration
+    (:extends [:kotoba/Resource])
+    (:implements [:civ-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :civ-market-entry-compliance/entityId)
+    (:required [:civ-market-entry-compliance/entityId :civ-market-entry-compliance/rccmNumber :civ-market-entry-compliance/cepiciReference :civ-market-entry-compliance/registrationType :civ-market-entry-compliance/taxStatus :civ-market-entry-compliance/registrationDate :civ-market-entry-compliance/isActive])
+    (:invariant "A BusinessRegistration with taxStatus 'rccm-unverified' must not be linked to any active procurement phase until verification completes.")
+    (:meaning "registration-record"))
+
+  (class :civ-market-entry-compliance/StatuteCatalog
+    (:extends [:kotoba/Resource])
+    (:implements [:civ-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :civ-market-entry-compliance/entityId)
+    (:required [:civ-market-entry-compliance/entityId :civ-market-entry-compliance/statuteCode :civ-market-entry-compliance/statuteTitle :civ-market-entry-compliance/jurisdiction :civ-market-entry-compliance/isInForce :civ-market-entry-compliance/effectiveDate :civ-market-entry-compliance/catalogVersion])
+    (:invariant "A ProvenanceSource with hasRedirect=true must have a resolvedUrl that is not empty; sources with botProtection=true must be flagged for manu")
+    (:meaning "external-reference"))
+
+  (class :civ-market-entry-compliance/ProvenanceSource
+    (:extends [:kotoba/Resource])
+    (:implements [:civ-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :civ-market-entry-compliance/entityId)
+    (:required [:civ-market-entry-compliance/entityId :civ-market-entry-compliance/sourceUrl :civ-market-entry-compliance/resolvedUrl :civ-market-entry-compliance/sourceName :civ-market-entry-compliance/isAccessible :civ-market-entry-compliance/hasRedirect :civ-market-entry-compliance/lastVerified])
+    (:invariant "A GovernanceRule with severity 'critical' and isEnforced=true must block any action that would violate its constraint on the target actor.")
+    (:meaning "compliance-constraint"))
+
+  (class :civ-market-entry-compliance/GovernanceRule
+    (:extends [:kotoba/Resource])
+    (:implements [:civ-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :civ-market-entry-compliance/entityId)
+    (:required [:civ-market-entry-compliance/entityId :civ-market-entry-compliance/ruleCode :civ-market-entry-compliance/ruleDescription :civ-market-entry-compliance/severity :civ-market-entry-compliance/isEnforced :civ-market-entry-compliance/appliesTo])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A governance rule enforced by the market-entry-compliance-governor, constraining actor behavior and catalog integrity."))
+
+  (relation :civ-market-entry-compliance/actorHasProcurementPhase
+    (:from :civ-market-entry-compliance/MarketEntryActor)
+    (:to :civ-market-entry-compliance/ProcurementPhase)
+    (:foreign-key :civ-market-entry-compliance/entityId))
+
+  (relation :civ-market-entry-compliance/actorHasBusinessRegistration
+    (:from :civ-market-entry-compliance/MarketEntryActor)
+    (:to :civ-market-entry-compliance/BusinessRegistration)
+    (:foreign-key :civ-market-entry-compliance/entityId))
+
+  (relation :civ-market-entry-compliance/procurementPhaseCitesProvenance
+    (:from :civ-market-entry-compliance/ProcurementPhase)
+    (:to :civ-market-entry-compliance/ProvenanceSource)
+    (:foreign-key :civ-market-entry-compliance/entityId))
+
+  (relation :civ-market-entry-compliance/statuteCatalogContainsStatute
+    (:from :civ-market-entry-compliance/StatuteCatalog)
+    (:to :civ-market-entry-compliance/ProvenanceSource)
+    (:foreign-key :civ-market-entry-compliance/entityId))
+
+  (relation :civ-market-entry-compliance/governanceRuleConstrainsActor
+    (:from :civ-market-entry-compliance/GovernanceRule)
+    (:to :civ-market-entry-compliance/MarketEntryActor)
+    (:foreign-key :civ-market-entry-compliance/entityId))
+
+  (action :civ-market-entry-compliance/register-market-entry-actor
+    (:target :civ-market-entry-compliance/MarketEntryActor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new market-entry compliance actor for a given ISO 3166 country code, initializing the blueprint, endpoint, and governance configuration."))
+
+  (action :civ-market-entry-compliance/advance-procurement-phase
+    (:target :civ-market-entry-compliance/ProcurementPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions a procurement record to the next phase in the lifecycle, validating that the phase is mandatory and the regulatory basis is current."))
+
+  (action :civ-market-entry-compliance/verify-business-registration
+    (:target :civ-market-entry-compliance/BusinessRegistration)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates verification of a business or tax registration against RCCM and CEPICI-DGI records, updating the taxStatus field."))
+
+  (action :civ-market-entry-compliance/refresh-provenance-source
+    (:target :civ-market-entry-compliance/ProvenanceSource)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Re-fetches a provenance source URL to check accessibility, detect redirects, and update the lastVerified timestamp and availability flags."))
+
+  (action :civ-market-entry-compliance/enforce-governance-rule
+    (:target :civ-market-entry-compliance/GovernanceRule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Applies a governance rule to the target actor, evaluating compliance and logging any violations to the audit ledger."))
+
+)
