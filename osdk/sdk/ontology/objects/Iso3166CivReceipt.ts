@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MarketEntryActor } from './MarketEntryActor.js';
+import type { Iso3166CivSchemeEntry } from './Iso3166CivSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,32 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace GovernanceRule {
+export namespace Iso3166CivReceipt {
   export type PropertyKeys =
-    | 'appliesTo'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isEnforced'
-    | 'ruleCode'
-    | 'ruleDescription'
-    | 'severity'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly constrainedActors: MarketEntryActor.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166CivSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AppliesTo'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly appliesTo: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,12 +58,6 @@ export namespace GovernanceRule {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -74,27 +70,39 @@ export namespace GovernanceRule {
     /**
      *   property status: active
      *
-     *   display name: 'IsEnforced'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isEnforced: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RuleCode'
+     *   display name: 'ReceiptId'
      */
-    readonly ruleCode: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'RuleDescription'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly ruleDescription: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Severity'
+     *   display name: 'RootCid'
      */
-    readonly severity: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,38 +115,44 @@ export namespace GovernanceRule {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<GovernanceRule, GovernanceRule.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166CivReceipt, Iso3166CivReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof GovernanceRule.Props = keyof GovernanceRule.Props,
-  > = $Osdk.Instance<GovernanceRule, OPTIONS, K>;
+    K extends keyof Iso3166CivReceipt.Props = keyof Iso3166CivReceipt.Props,
+  > = $Osdk.Instance<Iso3166CivReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof GovernanceRule.Props = keyof GovernanceRule.Props,
+    K extends keyof Iso3166CivReceipt.Props = keyof Iso3166CivReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface GovernanceRule extends $ObjectTypeDefinition {
+export interface Iso3166CivReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'GovernanceRule';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Iso3166CivReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: GovernanceRule.ObjectSet;
-    props: GovernanceRule.Props;
-    linksType: GovernanceRule.Links;
-    strictProps: GovernanceRule.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'GovernanceRule';
-    description: 'A governance rule enforced by the market-entry-compliance-governor, constraining actor behavior and catalog integrity.';
-    displayName: 'Governance Rule';
+    objectSet: Iso3166CivReceipt.ObjectSet;
+    props: Iso3166CivReceipt.Props;
+    linksType: Iso3166CivReceipt.Links;
+    strictProps: Iso3166CivReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166CivReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-CIV.';
+    displayName: 'ISO3166-CIV Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,24 +160,24 @@ export interface GovernanceRule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      constrainedActors: $ObjectMetadata.Link<MarketEntryActor, true>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166CivSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AppliesTo'
+       *   display name: 'CanonicalTargetId'
        */
-      appliesTo: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,12 +193,6 @@ export interface GovernanceRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -197,27 +205,39 @@ export interface GovernanceRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsEnforced'
+       *   display name: 'OntologyVerificationState'
        */
-      isEnforced: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuleCode'
+       *   display name: 'ReceiptId'
        */
-      ruleCode: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuleDescription'
+       *   display name: 'RepositoryAnchorId'
        */
-      ruleDescription: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Severity'
+       *   display name: 'RootCid'
        */
-      severity: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,22 +250,28 @@ export interface GovernanceRule extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.GovernanceRule';
+    rid: 'ri.Iso3166CivReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const GovernanceRule = {
+export const Iso3166CivReceipt = {
   type: 'object',
-  apiName: 'GovernanceRule',
+  apiName: 'Iso3166CivReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.GovernanceRule',
+    rid: 'ri.Iso3166CivReceipt',
   },
-} satisfies GovernanceRule & { internalDoNotUseMetadata: { rid: string } } as GovernanceRule;
+} satisfies Iso3166CivReceipt & { internalDoNotUseMetadata: { rid: string } } as Iso3166CivReceipt;
